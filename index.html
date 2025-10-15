@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Samra Khan's Weather App</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      color: #222;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 90%;
+      max-width: 500px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    pre {
+      text-align: left;
+      background: #111;
+      color: #0f0;
+      padding: 15px;
+      border-radius: 10px;
+      overflow-x: auto;
+      max-height: 300px;
+    }
+
+    button {
+      background-color: #3498db;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background-color: #2980b9;
+    }
+
+    footer {
+      margin-top: 15px;
+      font-size: 14px;
+      color: #333;
+    }
+
+    footer a {
+      color: #0077ff;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌤 Live Weather App</h1>
+    <p><strong>Location:</strong> <span id="location">Loading...</span></p>
+    <p><strong>Temperature:</strong> <span id="temperature">--</span> °C</p>
+    <p><strong>Condition:</strong> <span id="condition">--</span></p>
+    <p id="status">Fetching data...</p>
+
+    <button onclick="showFullData()">Show Full JSON</button>
+
+    <pre id="jsonOutput">Click "Show Full JSON" to view data...</pre>
+
+    <footer>
+      Made by <a href="https://github.com/1-Samra-Khan" target="_blank">Samra Khan</a> 🌸
+    </footer>
+  </div>
+
+  <script>
+    const API = "b27bcd4cba5f5bad8026e0406d6950da";
+    const LAT = 26.8467;
+    const LON = 80.9462;
+
+    const loc = document.getElementById("location");
+    const tempe = document.getElementById("temperature");
+    const con = document.getElementById("condition");
+    const stat = document.getElementById("status");
+    const jsonOutput = document.getElementById("jsonOutput");
+
+    let lastFetchedData = null;
+
+    function fetchWeather(lat, lon, locationName = "Your Location") {
+      fetch(`https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API}&units=metric`)
+        .then(response => response.json())
+        .then(data => {
+          lastFetchedData = data;
+          loc.textContent = data.name || locationName;
+          tempe.textContent = data.main.temp;
+          con.textContent = data.weather[0].description;
+          stat.textContent = "✅ Weather data loaded successfully.";
+        })
+        .catch(err => {
+          stat.textContent = "❌ Error fetching weather data.";
+          console.error("Error fetching weather:", err);
+        });
+    }
+
+    function showFullData() {
+      if (lastFetchedData) {
+        jsonOutput.textContent = JSON.stringify(lastFetchedData, null, 2);
+      } else {
+        jsonOutput.textContent = "No data fetched yet.";
+      }
+    }
+
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          fetchWeather(position.coords.latitude, position.coords.longitude, "Your Current Location");
+        },
+        () => {
+          stat.textContent = "⚠️ Location access denied. Showing Lucknow weather.";
+          fetchWeather(LAT, LON, "Lucknow (Default)");
+        }
+      );
+    } else {
+      stat.textContent = "⚠️ Geolocation not supported. Showing Lucknow weather.";
+      fetchWeather(LAT, LON, "Lucknow (Default)");
+    }
+  </script>
+</body>
+</html>
